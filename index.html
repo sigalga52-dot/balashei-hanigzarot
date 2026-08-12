@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>בלשי הנגזרת 🕵️</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+:root {
+  --bg:#12100e; --surface:#1c1a17; --card:#242018; --border:#3d3520;
+  --amber:#d97706; --amber2:#fbbf24; --teal:#0d9488; --teal2:#5eead4;
+  --red:#dc2626; --green:#16a34a; --green2:#4ade80;
+  --text:#f5f0e8; --muted:#a89880;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;}
+
+/* מרווח ביטחון בתחתית כדי לוודא שהכפתור הכתום תמיד נגיש בגלילה */
+.app{max-width:500px;margin:0 auto;padding:8px; padding-bottom: 100px;}
+
+.screen{display:none;}
+.screen.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:8px;
+  box-shadow:0 4px 15px rgba(0,0,0,.5);}
+
+.det-banner{
+  background: linear-gradient(135deg,#1a1500 0%,#1a2a20 100%);
+  border:2px solid var(--amber); border-radius:14px;
+  padding:8px 12px; margin-bottom:8px;
+}
+.det-title{font-size:0.95rem;font-weight:900;color:var(--amber2);}
+
+.prog-wrap{margin-bottom:8px;}
+.prog-meta{display:flex;justify-content:space-between;font-size:0.65rem;color:var(--muted);margin-bottom:3px;}
+.prog-bar{background:var(--surface);border-radius:99px;height:5px;overflow:hidden;border:1px solid var(--border);}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--teal));transition:width .5s ease;}
+
+.lbl{display:block;font-weight:700;margin-bottom:4px;color:var(--amber2);font-size:0.8rem;}
+input[type=text]{width:100%;background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:8px;color:var(--text);font-family:'Heebo';font-size:1rem;}
+.gender-row{display:flex;gap:6px;}
+.gbtn{flex:1;padding:8px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;cursor:pointer;font-size:0.9rem;}
+.gbtn.sel{border-color:var(--amber);background:rgba(217,119,6,.15);}
+
+.btn-p{width:100%;padding:14px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,var(--amber),#78350f);
+  color:#fff;font-size:1rem;font-weight:800;cursor:pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3);}
+
+/* גובה קנבס מוקטן לחיסכון במקום אנכי */
+canvas{border-radius:10px;border:1px solid var(--border);background:#0d0d0a;display:block;margin:0 auto; max-width: 100%; height: 120px;}
+
+.tbl-wrap{overflow-x:auto; margin:6px 0; border-radius: 8px; border: 1px solid var(--border); -webkit-overflow-scrolling: touch;}
+table.sign-tbl{border-collapse:collapse; width:100%; min-width:320px; direction:ltr; table-layout: fixed;}
+table.sign-tbl td{border:1px solid var(--border); text-align:center; height:38px; position:relative;}
+table.sign-tbl td.row-lbl{background:var(--surface); font-weight:800; color:var(--amber2); font-size: 0.7rem; width: 42px;}
+
+.cell-btn{width:100%; height:100%; border:none; background:transparent; color:var(--text); font-size:0.9rem; cursor:pointer; font-weight:700;}
+.cell-btn.c-pos{color:var(--green2);}
+.cell-btn.c-neg{color:#fca5a5;}
+.cell-btn.c-right{background:rgba(22,163,74,0.25);}
+.cell-btn.c-wrong{background:rgba(220,38,38,0.25);}
+
+/* טיפול בחיתוך טקסט מתמטי */
+.math-txt{display: inline-block; direction: ltr; white-space: nowrap; padding: 0 5px; font-weight: 700; letter-spacing: 0.5px;}
+.x-domain{font-size:0.6rem; color:var(--muted);}
+.x-point{font-size:0.7rem; color:var(--amber2);}
+
+.inline-pal{
+  position:absolute; z-index:999; display:flex; gap:4px; 
+  background:#2d2a26; border:1px solid var(--amber); border-radius:8px; 
+  padding:5px; box-shadow:0 5px 15px rgba(0,0,0,0.8);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+.pkey{padding:5px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-weight:800; min-width: 35px;}
+
+.clue-box{background:rgba(217,119,6,.05);border:1px solid rgba(217,119,6,.2);border-radius:10px;padding:6px 10px;margin:4px 0;font-size:0.75rem;line-height:1.3;}
+
+.fb{border-radius:10px;padding:10px;margin-top:8px;font-size:0.8rem;}
+.fb-ok{background:rgba(22,163,74,.1);border:1px solid var(--green);}
+.fb-bad{background:rgba(220,38,38,.1);border:1px solid var(--red);}
+.obtn{width:100%; padding:10px; border-radius:10px; border:2px solid var(--border); background:var(--surface); color:var(--text); margin-bottom:5px; text-align:right; font-family:'Heebo'; cursor:pointer; font-size: 0.85rem;}
+.obtn.ok{border-color:var(--green); background:rgba(22,163,74,0.15);}
+.obtn.bad{border-color:var(--red); background:rgba(220,38,38,0.1);}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<div class="screen active" id="sc-welcome">
+  <div class="card" style="text-align:center; padding-top:10px;">
+    <span style="font-size:2.5rem;">🕵️‍♂️</span>
+    <h1 style="color:var(--amber2); margin:5px 0; font-size:1.4rem;">בלשי הנגזרת</h1>
+    <div style="text-align:right; padding:5px 10px;">
+      <label class="lbl">השם שלך:</label>
+      <input type="text" id="nameInput" placeholder="הזינו שם..." style="margin-bottom:10px;"/>
+      <label class="lbl">זהות:</label>
+      <div class="gender-row" style="margin-bottom:15px;">
+        <button class="gbtn" id="gm" onclick="pickGender('m')">בלש 🕵️‍♂️</button>
+        <button class="gbtn" id="gf" onclick="pickGender('f')">בלשית 🕵️‍♀️</button>
+      </div>
+    </div>
+    <button class="btn-p" onclick="goStart()">🔍 צאו לחקירה</button>
+  </div>
+</div>
+
+<div class="screen" id="sc-q">
+  <div class="det-banner">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div id="hdName" style="font-size:.6rem;color:var(--muted);"></div>
+        <div id="hdTitle" style="font-size:.85rem;font-weight:800;color:var(--amber2);">רמז 1</div>
+      </div>
+      <div style="background:var(--amber); padding:2px 7px; border-radius:12px; font-weight:800; font-size:0.75rem;">🔍 <span id="scoreNum">0</span></div>
+    </div>
+  </div>
+  
+  <div class="prog-wrap">
+    <div class="prog-meta"><span id="progTxt">רמז 1 מתוך 5</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+  <div id="qArea"></div>
+</div>
+
+<div class="screen" id="sc-done">
+  <div class="card" style="text-align:center; padding:25px 10px;">
+    <div style="font-size:3.5rem; margin-bottom:10px;">🏆</div>
+    <h2 id="sucTitle" style="color:var(--amber2); margin-bottom:8px;">התיק נפתר!</h2>
+    <p id="sucMsg" style="margin-bottom:15px; font-size:0.9rem;"></p>
+    <div id="statsEl" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let NAME='', GEN='', score=0, qDone=0, curQIdx=0;
+
+const QS = [
+  {
+    id:'q0', type:'mc',
+    canvasData:{type:'wave_simple'},
+    intro:'הסתכלו בגרף f(x). לפונקציה יש מינימום ב-x=-1 ומקסימום ב-x=1.',
+    qText:'בתחום <span class="math-txt">x < -1</span> הפונקציה f(x) היא:',
+    opts:[
+      'עולה ולכן הנגזרת חיובית (f\'>0)',
+      'יורדת ולכן הנגזרת שלילית (f\'<0)',
+      'קבועה ולכן הנגזרת שווה ל-0 (f\'=0)'
+    ],
+    correct:1,
+    explanation:'רואים שבקטע הראשון הפונקציה יורדת לכיוון המינימום, לכן הנגזרת שלילית.'
+  },
+  {
+    id:'q1', type:'fill_table_v2',
+    canvasData:{type:'wave_simple'},
+    intro:'התקדמנו בחקירה. נסתכל בתשומת לב על אותה פונקציה לה יש מינימום ב-x=-1 ומקסימום ב-x=1. ועכשיו נמלא את טבלת הסימנים המלאה',
+    qText:'לחצו על ה- "?" ובחרו את הערך הנכון:',
+    cols:[
+      {type:'domain', label:'x < -1'}, {type:'point',  label:'x = -1'},
+      {type:'domain', label:'-1 < x < 1'}, {type:'point',  label:'x = 1'},
+      {type:'domain', label:'x > 1'},
+    ],
+    derivRow:['−','0','+','0','−'],
+    funcRow: ['↘','MIN','↗','MAX','↘']
+  },
+  {
+    id:'q2', type:'fill_table_v2',
+    canvasData:{type:'upward_p'},
+    intro:'פרבולה f(x)=x² עם מינימום ב-x=0.',
+    qText:'השלימו את הטבלה לפי הגרף:',
+    cols:[{type:'domain', label:'x < 0'}, {type:'point',  label:'x = 0'}, {type:'domain', label:'x > 0'}],
+    derivRow:['−','0','+'], funcRow: ['↘','MIN','↗']
+  },
+  {
+    id:'q3', type:'fill_table_v2',
+    canvasData:{type:'wave_riddle4'},
+    intro:'⚠️ זהירות! זה גרף הנגזרת f\'(x). היא מתאפסת ב-x=-2 וב-x=3.',
+    qText:'לפי גרף הנגזרת - מלאו את הטבלה:',
+    cols:[
+      {type:'domain', label:'x < -2'}, {type:'point',  label:'x = -2'},
+      {type:'domain', label:'-2 < x < 3'}, {type:'point',  label:'x = 3'},
+      {type:'domain', label:'x > 3'},
+    ],
+    derivRow:['−','0','+','0','−'],
+    funcRow: ['↘','MIN','↗','MAX','↘']
+  },
+  {
+    id:'q4', type:'fill_table_v2',
+    canvasData:{type:'deriv_linear'},
+    intro:'גרף הנגזרת f\'(x) הוא ישר עולה החוצה את ציר ה-x ב-x=-1.',
+    qText:'מלאו את הטבלה:',
+    cols:[{type:'domain', label:'x < -1'}, {type:'point',  label:'x = -1'}, {type:'domain', label:'x > -1'}],
+    derivRow:['−','0','+'], funcRow: ['↘','MIN','↗']
+  }
+];
+
+function pickGender(v){
+  GEN=v; 
+  document.getElementById('gm').classList.toggle('sel',v==='m');
+  document.getElementById('gf').classList.toggle('sel',v==='f');
+}
+
+function goStart(){
+  const n=document.getElementById('nameInput').value.trim();
+  if(!n || !GEN){ alert('נא להזין שם 😊'); return; }
+  NAME=n; showScreen('sc-q'); loadQ(0);
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function loadQ(idx){
+  curQIdx = idx; const q = QS[idx]; const tot = QS.length;
+  document.getElementById('progFill').style.width = (idx/tot*100)+'%';
+  document.getElementById('progTxt').textContent = `רמז ${idx+1} מתוך ${tot}`;
+  document.getElementById('hdTitle').textContent = `רמז ${idx+1}`;
+  document.getElementById('hdName').textContent = `🕵️ ${NAME}`;
+
+  let h = `<div class="clue-box">${q.intro}</div><div class="card">`;
+  h += `<p style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">${q.qText}</p>`;
+  h += `<canvas id="qCanvas" width="300" height="120"></canvas>`;
+  
+  if(q.type === 'mc'){
+    h += `<div style="margin-top:10px;">`;
+    q.opts.forEach((o,i) => h += `<button class="obtn" id="ob_${i}" onclick="checkMC(${i},${q.correct},'${q.explanation}')">${o}</button>`);
+    h += `</div>`;
+  } else {
+    h += renderTableV2(q);
+    h += `<button class="btn-p" id="checkBtn" onclick="checkTableV2()" style="margin-top:8px;">בדיקת הרמז 🔍</button>`;
+  }
+  h += `<div id="fbArea"></div></div>`;
+  document.getElementById('qArea').innerHTML = h;
+  setTimeout(()=>drawQCanvas('qCanvas', q.canvasData), 50);
+}
+
+function renderTableV2(q){
+  let h = `<div class="tbl-wrap"><table class="sign-tbl"><tr><td class="row-lbl">x</td>`;
+  q.cols.forEach(c => {
+    const label = c.label.replace('<', '&lt;').replace('>', '&gt;');
+    h += `<td><span class="math-txt ${c.type==='point'?'x-point':'x-domain'}">${label}</span></td>`;
+  });
+  h += `</tr><tr><td class="row-lbl">f′(x)</td>`;
+  q.derivRow.forEach((v,i) => h += `<td><button class="cell-btn" id="dc_${i}" data-val="" onclick="openPalette('dc_${i}','deriv')">?</button></td>`);
+  h += `</tr><tr><td class="row-lbl">f(x)</td>`;
+  q.funcRow.forEach((v,i) => {
+    const pal = q.cols[i].type==='point'?'extreme':'arrow';
+    h += `<td><button class="cell-btn" id="fc_${i}" data-val="" onclick="openPalette('fc_${i}','${pal}')">?</button></td>`;
+  });
+  return h + `</table></div>`;
+}
+
+function openPalette(cellId, type){
+  document.querySelectorAll('.inline-pal').forEach(p=>p.remove());
+  const btn = document.getElementById(cellId); const pal = document.createElement('div');
+  pal.className = 'inline-pal';
+  const opts = {
+    deriv: [{v:'+',c:'c-pos'},{v:'−',c:'c-neg'},{v:'0',c:'c-zero'}],
+    arrow: [{v:'↗',c:'c-up'},{v:'↘',c:'c-dn'}],
+    extreme: [{v:'MAX',c:'c-max'},{v:'MIN',c:'c-min'}]
+  }[type];
+  opts.forEach(o => {
+    const b = document.createElement('button'); b.className = 'pkey'; b.textContent = o.v;
+    b.onclick = () => { setCellValue(cellId, o.v, o.c); pal.remove(); };
+    pal.appendChild(b);
+  });
+  btn.parentNode.appendChild(pal);
+}
+
+function setCellValue(id, v, c){
+  const b = document.getElementById(id); b.dataset.val = v; b.textContent = v; b.className = 'cell-btn ' + c;
+}
+
+function checkMC(idx, correct, exp){
+  const fb = document.getElementById('fbArea');
+  if(idx === correct){
+    document.getElementById('ob_'+idx).classList.add('ok'); score += 10;
+    fb.innerHTML = `<div class="fb fb-ok"><b>נכון!</b> ${exp}</div>`; nextStep();
+  } else {
+    document.getElementById('ob_'+idx).classList.add('bad');
+    fb.innerHTML = `<div class="fb fb-bad">נסו שוב...</div>`;
+  }
+}
+
+function checkTableV2(){
+  const q = QS[curQIdx]; let correct = true, allFilled = true;
+  q.derivRow.forEach((v,i) => {
+    const b = document.getElementById('dc_'+i); if(!b.dataset.val) allFilled = false;
+    const isOk = b.dataset.val.replace('−','-') === v.replace('−','-');
+    b.classList.toggle('c-right', isOk); b.classList.toggle('c-wrong', !isOk); if(!isOk) correct = false;
+  });
+  q.funcRow.forEach((v,i) => {
+    const b = document.getElementById('fc_'+i); if(!b.dataset.val) allFilled = false;
+    const isOk = b.dataset.val === v;
+    b.classList.toggle('c-right', isOk); b.classList.toggle('c-wrong', !isOk); if(!isOk) correct = false;
+  });
+  if(!allFilled){ alert('נא למלא הכל 😊'); return; }
+  const fb = document.getElementById('fbArea');
+  if(correct){
+    score += 20; fb.innerHTML = `<div class="fb fb-ok"><b>מעולה!</b> הטבלה נכונה.</div>`; nextStep();
+  } else fb.innerHTML = `<div class="fb fb-bad">יש טעויות בטבלה.</div>`;
+}
+
+function nextStep(){
+  document.getElementById('scoreNum').textContent = score;
+  setTimeout(() => { if(curQIdx + 1 < QS.length) loadQ(curQIdx + 1); else showDone(); }, 1400);
+}
+
+function showDone(){
+  showScreen('sc-done');
+  document.getElementById('sucMsg').textContent = `${NAME}, פיצחת את כל הרמזים!`;
+  document.getElementById('statsEl').innerHTML = `
+    <div style="background:var(--surface); padding:10px; border-radius:10px;"><b>נקודות:</b><br>${score}</div>
+    <div style="background:var(--surface); padding:10px; border-radius:10px;"><b>דרגה:</b><br>בלש מוסמך</div>
+  `;
+}
+
+function drawQCanvas(id, data){
+  const c = document.getElementById(id); if(!c) return;
+  const ctx = c.getContext('2d'); const w=c.width, h=c.height, cx=w/2, cy=h/2, s=25;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#222'; ctx.lineWidth=1; ctx.beginPath();
+  for(let i=0; i<w; i+=s){ ctx.moveTo(i,0); ctx.lineTo(i,h); }
+  for(let i=0; i<h; i+=s){ ctx.moveTo(0,i); ctx.lineTo(w,i); }
+  ctx.stroke();
+  ctx.strokeStyle='#555'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(w,cy); ctx.moveTo(cx,0); ctx.lineTo(cx,h); ctx.stroke();
+  ctx.strokeStyle = '#06b6d4'; ctx.lineWidth=2.5; ctx.beginPath();
+  for(let px=0; px<w; px++){
+    const x = (px-cx)/s; let y;
+    if(data.type==='wave_simple') y = -0.3*x*x*x + 0.9*x;
+    else if(data.type==='upward_p') y = 0.4*x*x;
+    else if(data.type==='wave_riddle4'){
+        if(x <= 1) y = -0.22 * (x + 2) * (x - 4);
+        else y = -0.5 * (x - 3) * (x + 1);
+    }
+    else if(data.type==='deriv_linear') y = 0.5*x + 0.5;
+    const py = cy - y*s; if(px===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+}
+</script>
+</body>
+</html>
